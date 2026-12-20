@@ -56,6 +56,14 @@ export function About({ onNavigateModule }: AboutProps) {
         ))}
       </section>
 
+      <section className="rounded-xl border border-[rgba(148,179,255,0.14)] bg-[#111C32] p-6">
+        <p className="text-xs font-medium uppercase tracking-wide text-[#42D9FF]">Pembuat</p>
+        <h2 className="mt-2 text-xl font-semibold text-[#F3F6FF]">
+          Habibullah Naja Alfatih Wibowo
+        </h2>
+        <p className="mt-1 text-sm text-[#9BAAC4]">Software &amp; AIoT Developer</p>
+      </section>
+
       {/* Scientific Integrity */}
       <section className="rounded-xl border border-[rgba(148,179,255,0.14)] bg-[#0D1426] p-6 space-y-4">
         <h2 className="text-xl font-semibold text-[#F3F6FF]">Komitmen Integritas Ilmiah</h2>

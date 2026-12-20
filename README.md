@@ -41,6 +41,10 @@ ASTRA adalah aplikasi web astrofisika berbahasa Indonesia untuk menjelajahi data
 | AI | Google Gemini melalui `@google/genai` dan NVIDIA AI melalui model OpenRouter |
 | Deployment | Netlify Functions atau server Express |
 
+## Pembuat
+
+ASTRA dibuat oleh **Habibullah Naja Alfatih Wibowo**, Software & AIoT Developer.
+
 ## Struktur Direktori
 
 ```text
