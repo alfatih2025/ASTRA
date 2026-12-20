@@ -5,6 +5,9 @@ import type {
   ExoplanetSummaryStats,
 } from '../types/exoplanet';
 import { fetchJsonWithTimeout } from './apiService';
+import { SAMPLE_DEMO_EXOPLANETS } from '../../server/data/sampleExoplanets';
+
+const NASA_ARCHIVE_HOME = 'https://exoplanetarchive.ipac.caltech.edu/';
 
 export async function getExoplanets(options?: {
   limit?: number;
@@ -21,7 +24,22 @@ export async function getExoplanets(options?: {
 }
 
 export async function getSampleExoplanets(): Promise<ExoplanetApiResponse> {
-  return fetchJsonWithTimeout<ExoplanetApiResponse>('/api/exoplanets/sample', 8_000);
+  try {
+    return await fetchJsonWithTimeout<ExoplanetApiResponse>('/api/exoplanets/sample', 6_000);
+  } catch {
+    // Fallback khusus untuk tombol demonstrasi eksplisit ketika dihosting secara statis tanpa backend
+    return {
+      records: SAMPLE_DEMO_EXOPLANETS,
+      source: 'sample_demo',
+      sourceLabel: 'Dataset Sampel Demonstrasi (Lokal / Tanpa Backend)',
+      sourceUrl: NASA_ARCHIVE_HOME,
+      fetchedAt: new Date().toISOString(),
+      cached: false,
+      cacheTtlSeconds: 0,
+      count: SAMPLE_DEMO_EXOPLANETS.length,
+      note: 'Dataset sampel kurasi ini disediakan khusus untuk demonstrasi antarmuka ketika endpoint API tidak tersedia. Data ini tidak dicampur dengan rekaman API langsung.',
+    };
+  }
 }
 
 export function computeExoplanetStats(records: ExoplanetRecord[]): ExoplanetSummaryStats {

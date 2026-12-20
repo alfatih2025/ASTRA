@@ -14,6 +14,15 @@ export async function fetchJsonWithTimeout<T>(
       },
     });
 
+    const contentType = response.headers.get('content-type') ?? '';
+    const isJson = contentType.toLowerCase().includes('application/json');
+
+    if (!isJson) {
+      throw new Error(
+        'Endpoint backend /api/exoplanets tidak mengembalikan JSON. Jika di-deploy ke Netlify, pastikan file netlify.toml dan folder netlify/functions ikut ter-deploy (hubungkan melalui Git, bukan unggah manual folder dist saja).'
+      );
+    }
+
     const data = await response.json().catch(() => null);
 
     if (!response.ok) {
@@ -22,6 +31,10 @@ export async function fetchJsonWithTimeout<T>(
           ? data.detail
           : `Permintaan gagal dengan kode HTTP ${response.status}.`;
       throw new Error(errMsg);
+    }
+
+    if (data === null) {
+      throw new Error('Respons server kosong atau format JSON tidak valid.');
     }
 
     return data as T;
