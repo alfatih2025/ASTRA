@@ -7,6 +7,7 @@ import {
   type ScienceCategory,
 } from '../data/scienceLibrary';
 import type { ModuleId } from '../types/simulation';
+import { AiInsightPanel } from '../components/common/AiInsightPanel';
 
 interface ScienceLibraryProps {
   onNavigateModule: (module: ModuleId) => void;
@@ -191,6 +192,25 @@ export function ScienceLibrary({ onNavigateModule }: ScienceLibraryProps) {
                 {activeArticle.example}
               </p>
             </section>
+
+            <AiInsightPanel
+              mode="library_explain"
+              title="Sederhanakan dengan AI"
+              description="Dapatkan penjelasan ulang dan analogi sesuai tingkat pemahaman pilihan Anda."
+              actionLabel="Jelaskan Ulang"
+              showLevelSelector
+              accent="cyan"
+              testId="ai-library-panel"
+              contextKey={activeArticle.id}
+              questionPlaceholder="Contoh: Berikan analogi sehari-hari untuk rumus di atas..."
+              context={{
+                title: activeArticle.title,
+                category: activeArticle.category,
+                formula: activeArticle.formula,
+                simpleExplanation: activeArticle.simpleExplanation,
+                scientificExplanation: activeArticle.scientificExplanation,
+              }}
+            />
 
             <div className="border-t border-[rgba(148,179,255,0.12)] pt-4">
               <button

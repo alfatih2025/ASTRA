@@ -12,6 +12,7 @@ import {
 import { BlackbodySpectrumChart } from '../components/charts/BlackbodySpectrumChart';
 import { ParameterSlider } from '../components/common/ParameterSlider';
 import { StatCard } from '../components/common/StatCard';
+import { AiInsightPanel } from '../components/common/AiInsightPanel';
 
 const STAR_PRESETS = [
   { name: 'Katai Merah (M)', temp: 3000 },
@@ -220,6 +221,22 @@ export function StellarSpectrum() {
           </dl>
         </div>
       </section>
+
+      <AiInsightPanel
+        mode="spectrum_tutor"
+        title="Tutor AI Spektrum Bintang"
+        description="Memahami hubungan suhu fotosfer, puncak panjang gelombang Wien, dan warna bintang pada suhu aktif saat ini."
+        actionLabel="Jelaskan Spektrum Ini"
+        testId="ai-spectrum-tutor-panel"
+        contextKey={`spectrum-${Math.round(temperatureK)}`}
+        questionPlaceholder="Contoh: Mengapa puncak emisi Matahari berada di hijau tetapi tampak putih kekuningan?"
+        context={{
+          temperatureK: metrics.temperatureK,
+          peakWavelengthNm: metrics.peakWavelengthNm,
+          dominantRegion: metrics.dominantRegion,
+          spectralClassApprox: metrics.spectralClassApprox,
+        }}
+      />
     </div>
   );
 }

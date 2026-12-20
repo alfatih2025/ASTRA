@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { exoplanetsRouter } from './server/routes/exoplanets.ts';
+import { aiRouter } from './server/routes/ai.ts';
 
 dotenv.config();
 
@@ -24,11 +25,14 @@ async function startServer() {
     next();
   });
 
+  app.use(express.json({ limit: '64kb' }));
+
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'ASTRA' });
   });
 
   app.use('/api', exoplanetsRouter);
+  app.use('/api', aiRouter);
 
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');

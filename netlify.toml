@@ -19,6 +19,24 @@
   force = true
 
 [[redirects]]
+  from = "/api/ai/status"
+  to = "/.netlify/functions/ai-status"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/ai/explain"
+  to = "/.netlify/functions/ai-explain"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/ai/filter"
+  to = "/.netlify/functions/ai-filter"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

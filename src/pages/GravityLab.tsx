@@ -9,6 +9,7 @@ import { GravityCanvas } from '../components/simulations/GravityCanvas';
 import { ParameterSlider } from '../components/common/ParameterSlider';
 import { StatCard } from '../components/common/StatCard';
 import { formatNumber } from '../utils/format';
+import { AiInsightPanel } from '../components/common/AiInsightPanel';
 
 export function GravityLab() {
   const [stellarMassSolar, setStellarMassSolar] = useState(1.0);
@@ -252,6 +253,24 @@ export function GravityLab() {
           </ul>
         </div>
       </section>
+
+      <AiInsightPanel
+        mode="gravity_tutor"
+        title="Tutor AI Lab Gravitasi"
+        description="Meminta penjelasan fisika orbit melingkar berdasarkan massa bintang dan jarak orbit yang sedang aktif."
+        actionLabel="Jelaskan Orbit Ini"
+        testId="ai-gravity-tutor-panel"
+        contextKey={`gravity-${stellarMassSolar.toFixed(2)}-${orbitalRadiusAU.toFixed(2)}`}
+        questionPlaceholder="Contoh: Apa yang terjadi pada periode orbit jika radius dijadikan 4 kali lipat?"
+        context={{
+          stellarMassSolar,
+          orbitalRadiusAU,
+          orbitalVelocityKms: metrics.orbitalVelocityKms,
+          orbitalPeriodYears: metrics.orbitalPeriodYears,
+          orbitalPeriodDays: metrics.orbitalPeriodDays,
+          gravitationalAccelerationMs2: metrics.gravitationalAccelerationMs2,
+        }}
+      />
     </div>
   );
 }

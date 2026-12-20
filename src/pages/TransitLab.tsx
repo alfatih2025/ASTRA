@@ -11,6 +11,7 @@ import { TransitLightCurveChart } from '../components/charts/TransitLightCurveCh
 import { ParameterSlider } from '../components/common/ParameterSlider';
 import { StatCard } from '../components/common/StatCard';
 import { InfoTooltip } from '../components/common/InfoTooltip';
+import { AiInsightPanel } from '../components/common/AiInsightPanel';
 
 const PHASE_MIN = -1.6;
 const PHASE_MAX = 1.6;
@@ -304,6 +305,26 @@ export function TransitLab() {
           </ul>
         </div>
       </section>
+
+      <AiInsightPanel
+        mode="transit_tutor"
+        title="Tutor AI Lab Transit"
+        description="Meminta penjelasan kontekstual tentang kedalaman transit, bentuk kurva cahaya, dan parameter impak aktif saat ini."
+        actionLabel="Jelaskan Parameter Ini"
+        testId="ai-transit-tutor-panel"
+        contextKey={`transit-${radiusRatio.toFixed(3)}-${impactParameter.toFixed(2)}`}
+        questionPlaceholder="Contoh: Kenapa kurva menjadi lebih berbentuk V saat b diperbesar?"
+        context={{
+          radiusRatio,
+          impactParameter,
+          phase,
+          currentFlux,
+          depthPercent: metrics.depthPercent,
+          depthPpm: metrics.depthPpm,
+          approxCentralDepthFraction: metrics.approxCentralDepthFraction,
+          isGrazing: metrics.isGrazing,
+        }}
+      />
     </div>
   );
 }

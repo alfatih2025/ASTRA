@@ -17,6 +17,8 @@ import type {
 import { filterExoplanets } from '../services/exoplanetService';
 import { formatDateTimeId, formatNumber } from '../utils/format';
 import { ExoplanetComparisonCharts } from '../components/charts/ExoplanetComparisonCharts';
+import { AiSmartFilterBar } from '../components/exoplanet/AiSmartFilterBar';
+import { AiInsightPanel } from '../components/common/AiInsightPanel';
 
 interface ExoplanetExplorerProps {
   data: ExoplanetApiResponse | null;
@@ -246,6 +248,10 @@ export function ExoplanetExplorer({
             aria-label="Pencarian dan filter eksoplanet"
             className="rounded-xl border border-[rgba(148,179,255,0.14)] bg-[#0D1426] p-5"
           >
+            <AiSmartFilterBar
+              availableMethods={stats?.discoveryMethods ?? []}
+              onApplyFilters={(nextFilters) => setFilters(nextFilters)}
+            />
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
               <div className="lg:col-span-2">
                 <label
@@ -615,6 +621,30 @@ export function ExoplanetExplorer({
                   <p className="mt-1 text-[11px] leading-relaxed text-[#9BAAC4]">{item.desc}</p>
                 </div>
               ))}
+            </div>
+
+            <div className="mt-5">
+              <AiInsightPanel
+                mode="exoplanet_detail"
+                title="Ringkasan & Interpretasi AI"
+                description="Menganalisis karakteristik eksoplanet ini hanya dari parameter NASA yang tersedia."
+                actionLabel="Ringkas dengan AI"
+                accent="cyan"
+                testId="ai-exoplanet-detail-panel"
+                contextKey={selectedPlanet.pl_name}
+                context={{
+                  sourceLabel: data?.sourceLabel ?? 'NASA Exoplanet Archive',
+                  pl_name: selectedPlanet.pl_name,
+                  hostname: selectedPlanet.hostname,
+                  pl_rade: selectedPlanet.pl_rade,
+                  pl_bmasse: selectedPlanet.pl_bmasse,
+                  pl_orbper: selectedPlanet.pl_orbper,
+                  sy_dist: selectedPlanet.sy_dist,
+                  pl_eqt: selectedPlanet.pl_eqt,
+                  discoverymethod: selectedPlanet.discoverymethod,
+                  disc_year: selectedPlanet.disc_year,
+                }}
+              />
             </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(148,179,255,0.14)] pt-4">

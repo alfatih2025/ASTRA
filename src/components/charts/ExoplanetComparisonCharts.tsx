@@ -10,6 +10,7 @@ import {
 } from 'recharts';
 import type { ExoplanetRecord } from '../../types/exoplanet';
 import { formatNumber } from '../../utils/format';
+import { AiInsightPanel } from '../common/AiInsightPanel';
 
 const PLANET_COLORS = ['#42D9FF', '#9177FF', '#328CFF'];
 
@@ -182,6 +183,29 @@ export function ExoplanetComparisonCharts({
             </div>
           );
         })}
+      </div>
+
+      <div className="mt-6">
+        <AiInsightPanel
+          mode="exoplanet_compare"
+          title="Analisis Perbandingan AI"
+          description="Menyusun perbandingan objektif dari nilai terukur planet yang Anda centang."
+          actionLabel="Bandingkan dengan AI"
+          testId="ai-exoplanet-compare-panel"
+          contextKey={planets.map((p) => p.pl_name).join('|')}
+          context={{
+            planets: planets.map((p) => ({
+              pl_name: p.pl_name,
+              hostname: p.hostname,
+              pl_rade: p.pl_rade,
+              pl_bmasse: p.pl_bmasse,
+              pl_orbper: p.pl_orbper,
+              pl_eqt: p.pl_eqt,
+              sy_dist: p.sy_dist,
+              discoverymethod: p.discoverymethod,
+            })),
+          }}
+        />
       </div>
     </div>
   );
