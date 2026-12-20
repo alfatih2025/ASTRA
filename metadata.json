@@ -1,0 +1,6 @@
+{
+  "name": "ASTRA — Platform Eksplorasi Astrofisika",
+  "description": "Aplikasi web astrofisika interaktif berbahasa Indonesia untuk eksplorasi data eksoplanet NASA, simulasi fotometri transit, mekanika gravitasi orbit, dan spektrum radiasi benda hitam.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
