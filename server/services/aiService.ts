@@ -271,7 +271,7 @@ function classifyUpstreamError(provider: AiProviderUsed, err: unknown): AiServic
   if (lower.includes('api_key_invalid') || lower.includes('401') || lower.includes('unauthorized')) {
     return new AiServiceError(
       401,
-      `Kunci API ${provider === 'gemini' ? 'Google AI Studio' : 'OpenRouter'} tidak valid`,
+      `Kunci API ${provider === 'gemini' ? 'Gemini AI' : 'NVIDIA AI'} tidak valid`,
       provider === 'gemini'
         ? 'Periksa kembali GEMINI_API_KEY di panel Settings > Secrets (AI Studio) atau Environment Variables (Netlify).'
         : 'Periksa kembali OPENROUTER_API_KEY di panel Settings > Secrets (AI Studio) atau Environment Variables (Netlify).'
@@ -281,7 +281,7 @@ function classifyUpstreamError(provider: AiProviderUsed, err: unknown): AiServic
   if (lower.includes('permission_denied') || lower.includes('403')) {
     return new AiServiceError(
       403,
-      `Akses ${provider === 'gemini' ? 'Gemini' : 'OpenRouter'} ditolak`,
+      `Akses ${provider === 'gemini' ? 'Gemini AI' : 'NVIDIA AI'} ditolak`,
       'Pastikan kunci API memiliki izin aktif dan dapat mengakses model tier gratis.'
     );
   }
@@ -289,7 +289,7 @@ function classifyUpstreamError(provider: AiProviderUsed, err: unknown): AiServic
   if (lower.includes('resource_exhausted') || lower.includes('429') || lower.includes('rate limit')) {
     return new AiServiceError(
       429,
-      `Batas kuota gratis ${provider === 'gemini' ? 'Gemini' : 'OpenRouter'} tercapai`,
+      `Batas kuota gratis ${provider === 'gemini' ? 'Gemini AI' : 'NVIDIA AI'} tercapai`,
       'Terlalu banyak permintaan ke model gratis dalam waktu singkat. Coba lagi beberapa saat atau pilih penyedia AI gratis lainnya.'
     );
   }
@@ -304,8 +304,8 @@ function classifyUpstreamError(provider: AiProviderUsed, err: unknown): AiServic
 
   return new AiServiceError(
     502,
-    `Layanan ${provider === 'gemini' ? 'Gemini' : 'OpenRouter'} tidak dapat dijangkau`,
-    `Gagal memperoleh respons dari model gratis ${provider === 'gemini' ? 'Gemini' : 'OpenRouter'}. Silakan coba lagi.`
+    `Layanan ${provider === 'gemini' ? 'Gemini AI' : 'NVIDIA AI'} tidak dapat dijangkau`,
+    `Gagal memperoleh respons dari model gratis ${provider === 'gemini' ? 'Gemini AI' : 'NVIDIA AI'}. Silakan coba lagi.`
   );
 }
 

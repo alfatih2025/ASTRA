@@ -43,7 +43,7 @@ export function AiSmartFilterBar({ availableMethods, onApplyFilters }: AiSmartFi
       onApplyFilters(res.filters, res.explanation);
       setLastSummary({
         explanation: res.explanation,
-        providerUsed: res.providerUsed === 'gemini' ? 'Gemini Free' : 'OpenRouter Free',
+        providerUsed: res.providerUsed === 'gemini' ? 'Gemini AI' : 'NVIDIA AI',
         modelUsed: res.modelUsed,
       });
     } catch (err) {
@@ -70,8 +70,8 @@ export function AiSmartFilterBar({ availableMethods, onApplyFilters }: AiSmartFi
           className="rounded-md border border-[rgba(148,179,255,0.2)] bg-[#0D1426] px-2 py-1 text-[11px] text-[#F3F6FF] focus:border-[#42D9FF] focus:outline-none"
         >
           <option value="auto">Otomatis (Gratis)</option>
-          <option value="gemini">Gemini Free</option>
-          <option value="openrouter">OpenRouter Free</option>
+          <option value="gemini">Gemini AI</option>
+          <option value="openrouter">NVIDIA AI</option>
         </select>
       </div>
 

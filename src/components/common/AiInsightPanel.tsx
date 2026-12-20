@@ -25,8 +25,8 @@ interface AiInsightPanelProps {
 
 const PROVIDER_LABELS: Record<AiProviderChoice, string> = {
   auto: 'Otomatis (Gratis)',
-  gemini: 'Gemini Free',
-  openrouter: 'OpenRouter Free',
+  gemini: 'Gemini AI',
+  openrouter: 'NVIDIA AI',
 };
 
 const LEVEL_OPTIONS: Array<{ value: AudienceLevel; label: string }> = [
@@ -218,7 +218,7 @@ export function AiInsightPanel({
                 ? [
                     status.geminiConfigured ? `Gemini (${status.defaultModels.gemini})` : null,
                     status.openrouterConfigured
-                      ? `OpenRouter (${status.defaultModels.openrouter})`
+                      ? `NVIDIA AI (${status.defaultModels.openrouter})`
                       : null,
                   ]
                     .filter(Boolean)
@@ -279,7 +279,7 @@ export function AiInsightPanel({
             ))}
           </div>
           <div className="mt-3 border-t border-[rgba(148,179,255,0.1)] pt-2.5 font-mono text-[11px] text-[#9BAAC4]">
-            {result.providerUsed === 'gemini' ? 'Google AI Studio' : 'OpenRouter Free'} ·{' '}
+            {result.providerUsed === 'gemini' ? 'Gemini AI' : 'NVIDIA AI'} ·{' '}
             {result.modelUsed}
           </div>
         </div>
