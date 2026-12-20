@@ -19,7 +19,7 @@ export async function fetchJsonWithTimeout<T>(
 
     if (!isJson) {
       throw new Error(
-        'Endpoint backend /api/exoplanets tidak mengembalikan JSON. Jika di-deploy ke Netlify, pastikan file netlify.toml dan folder netlify/functions ikut ter-deploy (hubungkan melalui Git, bukan unggah manual folder dist saja).'
+        `Endpoint backend ${url} tidak mengembalikan JSON. Jika di-deploy ke Netlify, pastikan file netlify.toml dan folder netlify/functions ikut ter-deploy (hubungkan melalui Git, bukan unggah manual folder dist saja).`
       );
     }
 

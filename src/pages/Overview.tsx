@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowRight,
   ChevronLeft,
@@ -13,8 +13,11 @@ import type { ExoplanetApiResponse, ExoplanetSummaryStats } from '../types/exopl
 import type { ModuleId } from '../types/simulation';
 import { FEATURED_CONCEPTS } from '../data/scienceLibrary';
 import { HeroOrbitalScene } from '../components/simulations/HeroOrbitalScene';
+import { LiveSolarSystemTable } from '../components/solar/LiveSolarSystemTable';
 import { StatCard } from '../components/common/StatCard';
 import { formatDateTimeId } from '../utils/format';
+import { getLiveSolarSystem } from '../services/solarSystemService';
+import type { SolarSystemLiveResponse } from '../types/solarSystem';
 
 interface OverviewProps {
   onNavigate: (module: ModuleId) => void;
@@ -73,7 +76,29 @@ export function Overview({
   onRetryData,
 }: OverviewProps) {
   const [conceptIndex, setConceptIndex] = useState(0);
+  const [liveSolar, setLiveSolar] = useState<SolarSystemLiveResponse | null>(null);
+  const [isLoadingSolar, setIsLoadingSolar] = useState(true);
+  const [solarError, setSolarError] = useState<string | null>(null);
   const concept = FEATURED_CONCEPTS[conceptIndex];
+
+  const loadLiveSolar = useCallback(async (forceRefresh = false) => {
+    setIsLoadingSolar(true);
+    setSolarError(null);
+    try {
+      const res = await getLiveSolarSystem(forceRefresh);
+      setLiveSolar(res);
+    } catch (err) {
+      setSolarError(
+        err instanceof Error ? err.message : 'Gagal menghubungi NASA JPL Horizons API.'
+      );
+    } finally {
+      setIsLoadingSolar(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadLiveSolar(false);
+  }, [loadLiveSolar]);
 
   const handlePrevConcept = () => {
     setConceptIndex((prev) => (prev - 1 + FEATURED_CONCEPTS.length) % FEATURED_CONCEPTS.length);
@@ -124,9 +149,16 @@ export function Overview({
         </div>
 
         <div className="lg:col-span-7 min-h-[420px]">
-          <HeroOrbitalScene />
+          <HeroOrbitalScene liveData={liveSolar} isLoadingLive={isLoadingSolar} />
         </div>
       </section>
+
+      <LiveSolarSystemTable
+        data={liveSolar}
+        isLoading={isLoadingSolar}
+        error={solarError}
+        onRefresh={() => void loadLiveSolar(true)}
+      />
 
       {/* Astronomical Data Overview (Strict real data / unavailable state) */}
       <section aria-labelledby="stats-heading" className="space-y-4">

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { exoplanetsRouter } from './server/routes/exoplanets.ts';
 import { aiRouter } from './server/routes/ai.ts';
+import { solarSystemRouter } from './server/routes/solarSystem.ts';
 
 dotenv.config();
 
@@ -33,6 +34,7 @@ async function startServer() {
 
   app.use('/api', exoplanetsRouter);
   app.use('/api', aiRouter);
+  app.use('/api', solarSystemRouter);
 
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');

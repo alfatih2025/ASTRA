@@ -37,6 +37,12 @@
   force = true
 
 [[redirects]]
+  from = "/api/solar-system/live"
+  to = "/.netlify/functions/solar-system-live"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

@@ -5,8 +5,15 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RotateCcw } from 'lucide-react';
 import { SOLAR_SYSTEM_PLANETS, type SolarPlanetSpec } from '../../utils/solarSystemData';
 import { buildMilkyWayAssembly, createSoftGlowTexture } from '../../utils/buildMilkyWayScene';
+import type { SolarSystemLiveResponse } from '../../types/solarSystem';
 
 export type SceneMode = 'solar' | 'milkyway';
+export type TimeMode = 'live' | 'fast';
+
+interface HeroOrbitalSceneProps {
+  liveData?: SolarSystemLiveResponse | null;
+  isLoadingLive?: boolean;
+}
 
 function detectSoftwareWebGl(): boolean {
   try {
@@ -220,10 +227,14 @@ function buildOrbitRingLine(radius: number, color: string, opacity: number): THR
   return new THREE.LineLoop(geo, mat);
 }
 
-export function HeroOrbitalScene() {
+export function HeroOrbitalScene({ liveData = null, isLoadingLive = false }: HeroOrbitalSceneProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [mode, setMode] = useState<SceneMode>('solar');
+  const [timeMode, setTimeMode] = useState<TimeMode>('live');
   const modeRef = useRef<SceneMode>('solar');
+  const timeModeRef = useRef<TimeMode>('live');
+  const liveDataRef = useRef<SolarSystemLiveResponse | null>(liveData);
+  const applyLiveAnglesRef = useRef<(() => void) | null>(null);
   const resetCameraFnRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -232,6 +243,20 @@ export function HeroOrbitalScene() {
       resetCameraFnRef.current();
     }
   }, [mode]);
+
+  useEffect(() => {
+    timeModeRef.current = timeMode;
+    if (timeMode === 'live' && applyLiveAnglesRef.current) {
+      applyLiveAnglesRef.current();
+    }
+  }, [timeMode]);
+
+  useEffect(() => {
+    liveDataRef.current = liveData;
+    if (liveData && applyLiveAnglesRef.current) {
+      applyLiveAnglesRef.current();
+    }
+  }, [liveData]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -512,6 +537,38 @@ export function HeroOrbitalScene() {
       });
     }
 
+    // Subtle +X vernal equinox reference ray (0° ecliptic longitude)
+    const equinoxGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(1.25, 0, 0),
+      new THREE.Vector3(9.8, 0, 0),
+    ]);
+    const equinoxMat = new THREE.LineBasicMaterial({
+      color: '#42d9ff',
+      transparent: true,
+      opacity: 0.25,
+    });
+    const equinoxLine = new THREE.Line(equinoxGeo, equinoxMat);
+    solarGroup.add(equinoxLine);
+
+    const applyLiveAngles = () => {
+      const latest = liveDataRef.current;
+      if (!latest) return;
+      for (const rt of planetRuntimes) {
+        const match = latest.planets.find((p) => p.id === rt.spec.id);
+        if (match) {
+          // Right-handed Y-up: X = r cos(lon), Z = -r sin(lon) so +lon runs counter-clockwise
+          rt.angle = -THREE.MathUtils.degToRad(match.eclipticLongitudeDeg);
+          rt.planetGroup.position.set(
+            Math.cos(rt.angle) * rt.spec.sceneOrbitRadius,
+            0,
+            Math.sin(rt.angle) * rt.spec.sceneOrbitRadius
+          );
+        }
+      }
+    };
+    applyLiveAnglesRef.current = applyLiveAngles;
+    applyLiveAngles();
+
     // ====================
     // GROUP 2: MILKY WAY GALAXY
     // ====================
@@ -530,18 +587,26 @@ export function HeroOrbitalScene() {
       milkyWay.group.visible = activeMode === 'milkyway';
 
       if (activeMode === 'solar') {
-        sunMesh.rotation.y += dt * 0.1;
-        asteroidBelt.rotation.y += dt * 0.03;
+        sunMesh.rotation.y += dt * 0.08;
+        const isLiveMode = timeModeRef.current === 'live' && Boolean(liveDataRef.current);
+        asteroidBelt.rotation.y -= dt * (isLiveMode ? 0.002 : 0.03);
         for (const rt of planetRuntimes) {
-          rt.angle += dt * rt.spec.sceneAngularSpeed;
+          if (isLiveMode) {
+            // True physical angular motion in rad/s: 2π / (periodDays * 86400)
+            const realRadPerSec = (Math.PI * 2) / (rt.spec.orbitalPeriodDays * 86400);
+            rt.angle -= dt * realRadPerSec;
+          } else {
+            // Accelerated counter-clockwise Keplerian motion starting from NASA epoch
+            rt.angle -= dt * rt.spec.sceneAngularSpeed;
+          }
           rt.planetGroup.position.set(
             Math.cos(rt.angle) * rt.spec.sceneOrbitRadius,
             0,
             Math.sin(rt.angle) * rt.spec.sceneOrbitRadius
           );
-          rt.bodyMesh.rotation.y += dt * 0.35;
+          rt.bodyMesh.rotation.y += dt * (isLiveMode ? 0.16 : 0.35);
           if (rt.moonPivot) {
-            rt.moonPivot.rotation.y += dt * 1.3;
+            rt.moonPivot.rotation.y += dt * (isLiveMode ? 0.25 : 1.3);
           }
         }
       } else {
@@ -604,6 +669,7 @@ export function HeroOrbitalScene() {
     return () => {
       disposed = true;
       resetCameraFnRef.current = null;
+      applyLiveAnglesRef.current = null;
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
@@ -612,7 +678,12 @@ export function HeroOrbitalScene() {
       milkyWay.dispose();
       disposableTextures.forEach((t) => t.dispose());
       scene.traverse((obj) => {
-        if (obj instanceof THREE.Mesh || obj instanceof THREE.Points || obj instanceof THREE.LineLoop) {
+        if (
+          obj instanceof THREE.Mesh ||
+          obj instanceof THREE.Points ||
+          obj instanceof THREE.LineLoop ||
+          obj instanceof THREE.Line
+        ) {
           obj.geometry.dispose();
           if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
           else obj.material.dispose();
@@ -646,8 +717,14 @@ export function HeroOrbitalScene() {
         <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-center justify-between gap-2 text-[11px] font-mono text-[#9BAAC4]">
           <span>
             {mode === 'solar'
-              ? '8 Planet Tata Surya · Sabuk Asteroid'
-              : 'Galaksi Bima Sakti (Spiral Berpalang)'}
+              ? liveData
+                ? timeMode === 'live'
+                  ? 'NASA JPL Horizons · Posisi Waktu Nyata'
+                  : 'NASA JPL Horizons · Simulasi Dipercepat'
+                : isLoadingLive
+                  ? 'Menghubungi NASA JPL Horizons...'
+                  : '8 Planet Tata Surya · Model Konseptual'
+              : 'Galaksi Bima Sakti (Model Konseptual 3D)'}
           </span>
           <span className="hidden sm:inline">Seret untuk memutar · Gulir untuk zoom</span>
         </div>
@@ -688,32 +765,69 @@ export function HeroOrbitalScene() {
           </button>
         </div>
 
-        <button
-          type="button"
-          aria-label="Reset sudut kamera 3D"
-          onClick={() => resetCameraFnRef.current?.()}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[rgba(148,179,255,0.18)] bg-[#111C32] px-2.5 py-1.5 text-xs text-[#9BAAC4] hover:text-[#F3F6FF] hover:border-[#42D9FF]/40 transition-colors whitespace-nowrap"
-        >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          Reset
-        </button>
+        <div className="flex items-center gap-2">
+          {mode === 'solar' ? (
+            <div
+              className="flex items-center gap-0.5 rounded-md border border-[rgba(148,179,255,0.16)] bg-[#070B18] p-0.5"
+              role="group"
+              aria-label="Mode waktu orbit"
+            >
+              <button
+                type="button"
+                onClick={() => setTimeMode('live')}
+                className={`rounded px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                  timeMode === 'live'
+                    ? 'bg-[#111C32] text-[#42D9FF]'
+                    : 'text-[#9BAAC4] hover:text-[#F3F6FF]'
+                }`}
+              >
+                NASA Live
+              </button>
+              <button
+                type="button"
+                onClick={() => setTimeMode('fast')}
+                className={`rounded px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                  timeMode === 'fast'
+                    ? 'bg-[#111C32] text-[#9177FF]'
+                    : 'text-[#9BAAC4] hover:text-[#F3F6FF]'
+                }`}
+              >
+                Simulasi
+              </button>
+            </div>
+          ) : null}
+
+          <button
+            type="button"
+            aria-label="Reset sudut kamera 3D"
+            onClick={() => resetCameraFnRef.current?.()}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[rgba(148,179,255,0.18)] bg-[#111C32] px-2.5 py-1.5 text-xs text-[#9BAAC4] hover:text-[#F3F6FF] hover:border-[#42D9FF]/40 transition-colors whitespace-nowrap"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Reset
+          </button>
+        </div>
       </div>
 
       {/* Honest scientific legend */}
       <div className="border-t border-[rgba(148,179,255,0.1)] bg-[#091022] px-3 py-2 text-[11px] leading-relaxed text-[#9BAAC4]">
         {mode === 'solar' ? (
           <span>
-            Merkurius · Venus · Bumi (+Bulan) · Mars · Jupiter · Saturnus · Uranus · Neptunus —{' '}
+            {liveData
+              ? timeMode === 'live'
+                ? 'Sudut bujur ekliptika 8 planet diambil langsung dari NASA JPL Horizons (garis sian = arah 0°).'
+                : 'Dimulai dari posisi live NASA JPL Horizons lalu dipercepat berlawanan arah jarum jam.'
+              : 'Merkurius · Venus · Bumi (+Bulan) · Mars · Jupiter · Saturnus · Uranus · Neptunus.'}{' '}
             <span className="text-[#F3F6FF]/75">
-              skala jarak &amp; ukuran dikompresi agar seluruh orbit terbaca.
+              Skala jarak &amp; ukuran dikompresi agar seluruh orbit terbaca.
             </span>
           </span>
         ) : (
           <span>
             Lingkaran biru-sian menunjukkan lintasan Tata Surya (~26.000 thn cahaya dari pusat).{' '}
             <span className="text-[#F3F6FF]/75">
-              Bima Sakti berisi miliaran bintang &amp; eksoplanet; titik di sini bersifat
-              representatif.
+              Pergerakan live seluruh galaksi tidak tersedia di NASA karena 1 orbit galaktik ≈ 230
+              juta tahun.
             </span>
           </span>
         )}
